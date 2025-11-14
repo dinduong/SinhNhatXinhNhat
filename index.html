@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Happy Birthday 20th - My Love 💜</title>
+<meta name="theme-color" content="#d3b6ff" />
+<meta name="description" content="Tuổi 20 rực rỡ, dành tặng em." />
+
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&family=Great+Vibes&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/TextPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/MotionPathPlugin.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+
+<style>
+  :root{
+    --bg-grad: linear-gradient(180deg, #e0c3fc 0%, #8ec5fc 100%);
+    --ink: #4a3b55;
+    --accent: #ff6fa9;
+    --glass: rgba(255, 255, 255, 0.75);
+  }
+  *{ box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html,body{ width:100%; height:100%; margin:0; padding:0; overflow:hidden; font-family: 'Montserrat', sans-serif; color: var(--ink); }
+ 
+  /* Background tổng thể */
+  body{
+    background-image: linear-gradient(to top, #fbc2eb 0%, #a6c1ee 100%);
+    /* Fallback nếu gradient lỗi */
+  }
+
+
+  /* --- UTILS --- */
+  .hidden { display: none !important; }
+  .full-screen { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+  .center { display: flex; justify-content: center; align-items: center; }
+
+
+  /* --- SCENE 0: START OVERLAY --- */
+  #startOverlay { z-index: 9999; background: radial-gradient(circle, #fff 20%, #ffe6f2 100%); }
+  .start-content { text-align: center; position: relative; z-index: 2; }
+  .start-title { font-family: 'Great Vibes', cursive; font-size: 3.5rem; color: #9b5de5; margin: 0; text-shadow: 0 4px 10px rgba(155,93,229,0.3); }
+  .start-btn {
+    margin-top: 20px; padding: 12px 30px; border-radius: 50px; border: none;
+    background: linear-gradient(45deg, #ff9a9e, #fad0c4); color: #fff; font-weight: 700; font-size: 1.2rem;
+    cursor: pointer; box-shadow: 0 10px 25px rgba(255,154,158,0.5); transition: transform 0.2s;
+  }
+  .start-btn:active { transform: scale(0.95); }
+
+
+  /* --- SCENE 0.5: VIDEO INTRO --- */
+  #videoOverlay { background: #000; z-index: 8888; display: none; }
+  #introVideo { width: 100%; height: 100%; object-fit: cover; }
+
+
+  /* --- SCENE 1: AMBIENT WORLD (Mây, Bóng bay, Chữ chạy) --- */
+  #ambientScene { z-index: 100; opacity: 0; visibility: hidden; transition: opacity 1s ease; }
+ 
+  /* Mây trôi */
+  .cloud {
+    position: absolute; background: #fff; border-radius: 50%; opacity: 0.8; filter: blur(5px);
+  }
+  .cloud::after, .cloud::before { content:''; position: absolute; background: inherit; border-radius: 50%; }
+
+
+  /* Bóng bay */
+  .balloon {
+    position: absolute; width: 40px; height: 50px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+    box-shadow: inset -5px -5px 10px rgba(0,0,0,0.1); z-index: 5;
+    animation: floatBalloon 10s linear infinite;
+  }
+  .balloon::after { content:''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 2px; height: 30px; background: rgba(0,0,0,0.2); }
+  @keyframes floatBalloon { 0%{transform:translateY(110vh);} 100%{transform:translateY(-20vh);} }
+
+
+  /* Máy bay & Khói */
+  #planeContainer { position: absolute; top: 15%; left: -100px; z-index: 10; pointer-events: none; }
+  .plane-icon { font-size: 40px; transform: rotate(10deg); filter: drop-shadow(0 5px 5px rgba(0,0,0,0.1)); }
+  .smoke {
+    position: absolute; width: 10px; height: 10px; background: rgba(255,255,255,0.6);
+    border-radius: 50%; filter: blur(2px);
+  }
+
+
+  /* CINEMATIC TEXT CONTAINER */
+  #cineTextContainer {
+    position: absolute; inset: 0; z-index: 50; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center;
+  }
+  .cine-text {
+    position: absolute; font-family: 'Montserrat', sans-serif; font-weight: 300;
+    color: #543a6f; opacity: 0; width: 90%;
+  }
+  .cine-main { font-size: clamp(24px, 6vw, 42px); letter-spacing: 2px; font-weight: 600; text-shadow: 0 0 20px rgba(255,255,255,0.8); }
+  .cine-sub { font-size: clamp(16px, 4vw, 20px); margin-top: 10px; font-style: italic; color: #7d5a9b; }
+
+
+  /* --- SCENE 2: ENVELOPE (PHONG THƯ) --- */
+  #envelopeContainer {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    z-index: 60; perspective: 1000px; cursor: pointer; display: none;
+  }
+ 
+  .envelope-wrapper {
+    width: 300px; height: 200px; position: relative; transform-style: preserve-3d;
+    transition: transform 0.6s ease;
+  }
+  .envelope-wrapper:hover { transform: scale(1.05); }
+
+
+  .envelope-body {
+    position: absolute; bottom: 0; width: 100%; height: 100%;
+    background: #f3d1f4; border-radius: 0 0 10px 10px; z-index: 2;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+  /* Nắp phong bì */
+  .envelope-lid {
+    position: absolute; top: 0; width: 100%; height: 100px; /* 1/2 height */
+    background: #eebef0; transform-origin: top; z-index: 4;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s;
+  }
+  .envelope-lid.open {
+    transform: rotateX(180deg);
+    z-index: 1; /* Ra sau thư */
+  }
+  /* Bên trong phong bì để che lá thư khi chưa rút */
+  .envelope-pocket {
+    position: absolute; bottom: 0; width: 100%; height: 100%;
+    background: #e0a8e3;
+    clip-path: polygon(0 100%, 100% 100%, 100% 0, 50% 50%, 0 0);
+    z-index: 3; pointer-events: none;
+  }
+
+
+  /* Lá thư bên trong (giấy) */
+  .letter-preview {
+    position: absolute; bottom: 10px; left: 15px; right: 15px; height: 180px;
+    background: #fff; border-radius: 5px; z-index: 2;
+    transition: transform 1s ease;
+    display: flex; justify-content: center; align-items: center;
+    box-shadow: 0 -2px 5px rgba(0,0,0,0.05);
+  }
+  .letter-preview p { font-family: 'Great Vibes'; font-size: 24px; color: #dba4e3; margin: 0; }
+  .letter-preview.pulled { transform: translateY(-220px); z-index: 5; }
+
+
+  /* --- SCENE 3: FULL LETTER VIEW --- */
+  #letterOverlay {
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(8px);
+    z-index: 200; display: none; flex-direction: column;
+    opacity: 0; transition: opacity 0.5s;
+  }
+  .letter-paper {
+    width: min(600px, 90vw); background: #fffdf7; padding: 40px 30px;
+    border-radius: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    position: relative;
+    background-image: radial-gradient(#eee 15%, transparent 16%), radial-gradient(#eee 15%, transparent 16%);
+    background-size: 20px 20px;
+  }
+  .letter-content {
+    font-family: 'Patrick Hand', cursive; font-size: 1.3rem; line-height: 1.8;
+    color: #555; white-space: pre-wrap; min-height: 200px;
+  }
+  .close-letter-btn {
+    margin-top: 20px; align-self: center;
+    background: #fff; color: #333; border: none; padding: 10px 20px; border-radius: 20px;
+    font-weight: bold; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  }
+
+
+  /* --- SCENE 4: FINALE MODAL --- */
+  #finalModal {
+    z-index: 300; background: #000; display: none; flex-direction: column;
+  }
+  #finalVideo { width: 100%; max-height: 60vh; }
+  .final-text { color: #fff; margin-top: 20px; text-align: center; font-family: 'Montserrat'; }
+
+
+  /* --- CONTROLS --- */
+  #muteBtn { position: fixed; top: 20px; right: 20px; z-index: 1000; opacity: 0.5; cursor: pointer; background: #fff; border-radius: 50%; width: 40px; height: 40px; border: none; }
+</style>
+</head>
+<body>
+
+
+  <div id="startOverlay" class="full-screen center">
+    <div class="start-content">
+      <h1 class="start-title">Happy Birthday</h1>
+      <p style="font-size: 1.2rem; color: #777;">Anh có một chút đáng iu dành cho em</p>
+      <button class="start-btn" id="startBtn">Bắt đầu ngay nhé ✨</button>
+    </div>
+  </div>
+
+
+  <div id="videoOverlay" class="full-screen center">
+    <video id="introVideo" src="start.mov" playsinline></video>
+    
+  </div>
+
+
+  <div id="ambientScene" class="full-screen">
+    <div id="cloudLayer"></div>
+   
+    <div id="planeContainer">
+      <div class="plane-icon">✈️</div>
+    </div>
+
+
+    <div id="balloonLayer"></div>
+
+
+    <div id="cineTextContainer">
+      </div>
+
+
+    <div id="envelopeContainer">
+      <div class="envelope-wrapper" id="envelope">
+        <div class="envelope-lid" id="envLid"></div>
+        <div class="letter-preview" id="envPaper">
+          <p>Open me... ❤️</p>
+        </div>
+        <div class="envelope-pocket"></div>
+        <div class="envelope-body"></div>
+      </div>
+      <div style="text-align: center; margin-top: 120px; color: #543a6f; font-weight: bold; animation: pulse 1s infinite;">Chạm vào thư 💌</div>
+    </div>
+  </div>
+
+
+  <div id="letterOverlay" class="full-screen center">
+    <div class="letter-paper">
+      <div class="letter-content" id="typewriterText"></div>
+      <div style="text-align: right; margin-top: 15px; font-weight: bold; color: #ff6fa9;">— anh Dương —</div>
+    </div>
+    <!-- <button class="close-letter-btn" id="toFinale">Điều bất ngờ cuối cùng 🎁</button> -->
+  </div>
+
+
+  <!-- <div id="finalModal" class="full-screen center">
+    <canvas id="fireworksCanvas" style="position:absolute; inset:0; pointer-events:none;"></canvas>
+    <video id="finalVideo" src="" playsinline controls style="display:none; border-radius:10px; width:90%; max-width:600px;"></video>
+    <div class="final-text">
+      <h2 style="color:#d3b6ff;">Chúc mừng sinh nhật tuổi 20!</h2>
+      <p>Mong em luôn rạng rỡ như những đóa hoa.</p>
+      <button onclick="location.reload()" style="margin-top:10px; padding:8px 16px; border-radius:20px; border:none; cursor:pointer;">Xem lại</button>
+    </div>
+  </div> -->
+
+
+  <button id="muteBtn">🔇</button>
+
+
+<script>
+  // --- CONFIGURATION ---
+  const CONFIG = {
+    introVideo: 'start.mov',
+    bgMusic: 'background.mp3',
+    finalVideo: 'memories.mov', // Để trống nếu chưa có
+    texts: [
+      { main: "Em à...", sub: "" },
+      { main: "Hôm nay là sinh nhật em", sub: "Ngày đặc biệt của thế giới" },
+      { main: "19/11/2025", sub: "Khoảnh khắc em tròn 20 tuổi" },
+      { main: "Anh muốn dành tặng em...", sub: "Một chút dịu dàng này" },
+      { main: "Hãy luôn mỉm cười nhé", sub: "Vì nụ cười em là đẹp nhất" }
+    ],
+    letterContent: `Gửi em, cô gái tuổi 20,\n\nViết cho em Dịu một ngày đặc biệt. Chúc mừng em bước sang một tuổi mới rực rỡ, lạc quan và yêu đời hơn (xinh đẹp thì quá rồi).\n\nCảm ơn vì đã gặp được nhau. Anh mong rằng, dù thế giới ngoài kia có phức tạp thế nào, thì khi về bên anh, em sẽ luôn thấy yên bình.\n\nChúc em tuổi mới đạt được mọi điều em mơ ước, không vì biến cố mà trưởng thành. Chúc em những tháng ngày sau luôn cười. Yêu em nhiều!`
+  };
+
+
+  // --- AUDIO SETUP ---
+  let soundOn = false;
+  const bgSound = new Howl({
+    src: [CONFIG.bgMusic], loop: true, volume: 0.6, html5: true, preload: true
+  });
+
+
+  const dom = {
+    startOverlay: document.getElementById('startOverlay'),
+    startBtn: document.getElementById('startBtn'),
+    videoOverlay: document.getElementById('videoOverlay'),
+    introVideo: document.getElementById('introVideo'),
+    ambientScene: document.getElementById('ambientScene'),
+    textContainer: document.getElementById('cineTextContainer'),
+    plane: document.getElementById('planeContainer'),
+    envelopeContainer: document.getElementById('envelopeContainer'),
+    envelope: document.getElementById('envelope'),
+    envLid: document.getElementById('envLid'),
+    envPaper: document.getElementById('envPaper'),
+    letterOverlay: document.getElementById('letterOverlay'),
+    letterText: document.getElementById('typewriterText'),
+    toFinaleBtn: document.getElementById('toFinale'),
+    finalModal: document.getElementById('finalModal'),
+    finalVideo: document.getElementById('finalVideo'),
+    muteBtn: document.getElementById('muteBtn')
+  };
+
+
+  // --- STEP 1: START ---
+  dom.startBtn.addEventListener('click', () => {
+    soundOn = true;
+    dom.muteBtn.textContent = '🔊';
+   
+    gsap.to(dom.startOverlay, { opacity: 0, duration: 0.5, onComplete: () => {
+      dom.startOverlay.classList.add('hidden');
+      playIntroVideo();
+    }});
+  });
+
+
+  dom.muteBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    dom.muteBtn.textContent = soundOn ? '🔊' : '🔇';
+    if(soundOn) { if(!bgSound.playing()) bgSound.play(); }
+    else { bgSound.pause(); }
+  });
+
+
+  // --- STEP 2: VIDEO INTRO ---
+  function playIntroVideo() {
+    dom.videoOverlay.style.display = 'flex';
+    dom.introVideo.currentTime = 0;
+    dom.introVideo.muted = false;
+   
+    // Cố gắng play video
+    const p = dom.introVideo.play();
+    if (p !== undefined) {
+      p.catch(() => {
+        // Nếu trình duyệt chặn autoplay âm thanh
+        dom.introVideo.muted = true;
+        dom.introVideo.play();
+      });
+    }
+
+
+    dom.introVideo.onended = endVideoPhase;
+    // Fallback nút skip
+    document.getElementById('skipVideo').addEventListener('click', endVideoPhase);
+  }
+
+
+  function endVideoPhase() {
+    if(dom.videoOverlay.style.display === 'none') return; // tránh gọi 2 lần
+    gsap.to(dom.videoOverlay, { opacity: 0, duration: 1, onComplete: () => {
+      dom.videoOverlay.style.display = 'none';
+      dom.introVideo.pause();
+      startAmbientPhase();
+    }});
+  }
+
+
+  // --- STEP 3: AMBIENT PHASE ---
+  function startAmbientPhase() {
+    // Bật nhạc nền ngay lập tức khi video kết thúc
+    if(soundOn) {
+      bgSound.play();
+      bgSound.fade(0, 0.6, 2000);
+    }
+
+
+    dom.ambientScene.classList.remove('hidden');
+    dom.ambientScene.style.visibility = 'visible';
+    dom.ambientScene.style.opacity = 1;
+
+
+    // 1. Khởi tạo background elements
+    initClouds();
+    initBalloons();
+    animatePlane();
+
+
+    // 2. Chạy Sequence chữ
+    runTextSequence();
+  }
+
+
+  // --- BACKGROUND ELEMENTS ---
+  function initClouds() {
+    const layer = document.getElementById('cloudLayer');
+    for(let i=0; i<5; i++) {
+      let c = document.createElement('div');
+      c.className = 'cloud';
+      let w = 100 + Math.random()*150;
+      c.style.width = w + 'px';
+      c.style.height = (w*0.6) + 'px';
+      c.style.top = (Math.random()*60) + '%';
+      c.style.left = -200 + 'px';
+      layer.appendChild(c);
+     
+      // Animation mây trôi
+      gsap.to(c, {
+        x: window.innerWidth + 300,
+        duration: 25 + Math.random()*20,
+        repeat: -1,
+        ease: "none",
+        delay: Math.random() * -20
+      });
+    }
+  }
+
+
+  function initBalloons() {
+    const layer = document.getElementById('balloonLayer');
+    setInterval(() => {
+      let b = document.createElement('div');
+      b.className = 'balloon';
+      b.style.left = (10 + Math.random()*80) + '%';
+      b.style.background = `hsl(${Math.random()*60 + 300}, 70%, 70%)`; // Màu tím/hồng pastel
+      layer.appendChild(b);
+     
+      // Xoá khi bay xong
+      setTimeout(() => b.remove(), 10000);
+    }, 800);
+  }
+
+
+  function animatePlane() {
+    const pathW = window.innerWidth + 200;
+    // Máy bay bay vòng số 8 hoặc ngang
+    const tl = gsap.timeline({ repeat: -1 });
+   
+    tl.fromTo(dom.plane,
+      { x: -150, y: '20vh' },
+      {
+        x: pathW,
+        y: '15vh',
+        duration: 15,
+        ease: "none",
+        onUpdate: function() {
+          // Tạo khói
+          if(this.progress() * 100 % 2 < 1) createSmoke();
+        }
+      }
+    );
+    // Loop delay
+    tl.to({}, {duration: 5});
+  }
+
+
+  function createSmoke() {
+    const planeRect = dom.plane.getBoundingClientRect();
+    const s = document.createElement('div');
+    s.className = 'smoke';
+    s.style.left = (planeRect.left + 10) + 'px';
+    s.style.top = (planeRect.top + 20) + 'px';
+    dom.ambientScene.appendChild(s);
+   
+    gsap.to(s, {
+      scale: 3, opacity: 0, duration: 1.5, x: -50,
+      onComplete: () => s.remove()
+    });
+  }
+
+
+  // --- TEXT SEQUENCE LOGIC ---
+  function runTextSequence() {
+    const tl = gsap.timeline({
+      onComplete: showEnvelope // Sau khi chạy hết chữ thì hiện phong thư
+    });
+
+
+    CONFIG.texts.forEach((item, index) => {
+      // Tạo element
+      const wrapper = document.createElement('div');
+      wrapper.className = 'cine-text';
+      wrapper.innerHTML = `<div class="cine-main">${item.main}</div><div class="cine-sub">${item.sub}</div>`;
+      dom.textContainer.appendChild(wrapper);
+
+
+      // Hiệu ứng vào: Blur từ 10px -> 0, Opacity 0 -> 1, Scale 1.2 -> 1
+      tl.fromTo(wrapper,
+        { opacity: 0, filter: 'blur(15px)', scale: 1.2 },
+        { opacity: 1, filter: 'blur(0px)', scale: 1, duration: 1.5, ease: "power2.out" }
+      )
+      // Đứng yên một chút
+      .to(wrapper, { duration: 2.5 })
+      // Hiệu ứng ra: Blur 0 -> 10px, Opacity 1 -> 0, Y move up
+      .to(wrapper, { opacity: 0, filter: 'blur(10px)', y: -50, duration: 1, ease: "power2.in" }, "-=0.5");
+    });
+  }
+
+
+  // --- STEP 4: ENVELOPE INTERACTION ---
+  function showEnvelope() {
+    dom.envelopeContainer.style.display = 'block';
+    // Fade in envelope
+    gsap.from(dom.envelopeContainer, {
+      y: 100, opacity: 0, duration: 1.5, ease: "back.out(1.7)"
+    });
+  }
+
+
+  dom.envelopeContainer.addEventListener('click', openEnvelope);
+
+
+  function openEnvelope() {
+    // 1. Mở nắp
+    dom.envLid.classList.add('open');
+   
+    // 2. Đẩy giấy lên sau khi nắp mở
+    setTimeout(() => {
+      dom.envPaper.classList.add('pulled');
+     
+      // 3. Transition sang màn hình đọc thư
+      setTimeout(() => {
+        gsap.to(dom.envelopeContainer, { opacity: 0, scale: 1.5, duration: 0.8, ease: "power2.in", onComplete: () => {
+            dom.envelopeContainer.style.display = 'none';
+            showFullLetter();
+        }});
+      }, 800);
+    }, 600);
+  }
+
+
+  // --- STEP 5: TYPEWRITER LETTER ---
+  function showFullLetter() {
+    dom.letterOverlay.style.display = 'flex';
+    gsap.to(dom.letterOverlay, { opacity: 1, duration: 1 });
+   
+    // Hiệu ứng gõ chữ
+    dom.letterText.textContent = "";
+    gsap.to(dom.letterText, {
+      duration: 6, // Tốc độ gõ
+      text: CONFIG.letterContent,
+      ease: "none",
+      delay: 0.5
+    });
+   
+    // Bắn tim nhẹ
+    confetti({
+      particleCount: 50, spread: 70, origin: { y: 0.6 },
+      colors: ['#ff6fa9', '#d3b6ff', '#fff']
+    });
+  }
+
+
+  // --- STEP 6: FINALE ---
+  dom.toFinaleBtn.addEventListener('click', () => {
+    gsap.to(dom.letterOverlay, { opacity: 0, duration: 0.5, onComplete: () => {
+      dom.letterOverlay.style.display = 'none';
+      dom.finalModal.style.display = 'flex';
+     
+      // Pháo hoa lớn
+      let duration = 3000;
+      let end = Date.now() + duration;
+      (function frame() {
+        confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 } });
+        confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 } });
+        if (Date.now() < end) requestAnimationFrame(frame);
+      }());
+
+
+      // Check video
+      if(CONFIG.finalVideo && CONFIG.finalVideo !== "") {
+        dom.finalVideo.src = CONFIG.finalVideo;
+        dom.finalVideo.style.display = 'block';
+        dom.finalVideo.play();
+      } else {
+        // Nếu không có video thì hiển thị ảnh hoặc chỉ text
+        dom.finalVideo.style.display = 'none';
+      }
+    }});
+  });
+
+
+</script>
+</body>
+</html>
+
